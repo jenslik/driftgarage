@@ -1,0 +1,1223 @@
+/* ==========================================================
+   DRIFTGARAGE – „GHOST LAP“
+   Černý asfalt + jedna elektrická modrá + obří úzké písmo.
+   1. Písma a barvy   2. Základ   3. Horní lišta   4. Úvod (hero)
+   5. Modré bloky a telemetrie   6. Jak to funguje   7. Tlačítka a formuláře
+   8. Garáž a detail   9. Trať a kalendář   10. Seznamy a tabulky
+   11. Souboj, data, patička   12. Dialogy a toasty   13. Animace   14. Mobil
+   ========================================================== */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Registrace proměnných umožní jejich plynulou animaci */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+:root {
+  color-scheme: dark;
+
+  --asphalt: #0A0A0C;   /* pozadí */
+  --night: #111114;     /* panely */
+  --pit: #17171B;       /* plochy, pole */
+  --line: #26262C;      /* okraje */
+  --chalk: #F3F3EF;     /* text */
+  --smoke: #9C9CA6;     /* tlumený text */
+  --blue: #1F2BFF;      /* elektrická modrá – bloky a akce */
+  --signal: #7A83FF;    /* modrý text na černé */
+  --ice: #C9CCFF;       /* tlumený text na modré */
+  --brake: #FF5A1F;     /* jen varování */
+
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+  --radius: 20px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --pad: clamp(16px, 4vw, 56px);
+}
+
+/* ==========================================================
+   2. ZÁKLAD
+   ========================================================== */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { scroll-padding-top: 90px; }
+
+body {
+  margin: 0;
+  background: var(--asphalt);
+  color: var(--chalk);
+  font: 400 16px/1.55 var(--display);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, p, ol, dl, dd, figure { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+a { color: inherit; }
+img { display: block; }
+
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.muted { color: var(--smoke); }
+.small { font-size: 14px; }
+.preserve { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Obří úzký nadpis – podpis celého designu */
+.section-title {
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: .9;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.section-title.huge { font-size: clamp(64px, 12vw, 168px); }
+
+kbd {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font: 700 10px var(--mono);
+  opacity: .6;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 300;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+}
+
+.skip-link:focus { top: 16px; }
+
+main { padding: 0 var(--pad) 40px; max-width: 1600px; margin: 0 auto; }
+main:focus { outline: none; }
+
+.panel {
+  background: var(--night);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* ==========================================================
+   3. HORNÍ LIŠTA – matné sklo
+   ========================================================== */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px var(--pad);
+  background: rgba(10, 10, 12, .72);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo svg { width: 40px; height: 40px; flex-shrink: 0; }
+.logo rect { fill: var(--blue); }
+.logo path { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.logo .mono { font-weight: 700; }
+
+.nav { display: flex; gap: 4px; }
+
+.nav a {
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--smoke);
+  text-decoration: none;
+  transition: color .2s, background-color .2s;
+}
+
+.nav a:hover { color: var(--chalk); }
+.nav a[aria-current="page"] { color: var(--chalk); background: var(--pit); }
+
+.top-actions { display: flex; gap: 8px; }
+
+.session { font-variant-numeric: tabular-nums; }
+.session .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--smoke); }
+.session.running { border-color: var(--brake); }
+.session.running .dot { background: var(--brake); box-shadow: 0 0 10px var(--brake); animation: pulse 1s infinite; }
+
+/* ==========================================================
+   4. ÚVOD – obří nápis, stopy pneumatik, pohyblivý hranol světla
+   ========================================================== */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: min(860px, calc(100vh - 70px));
+  margin: 0 calc(var(--pad) * -1);
+  padding: 72px var(--pad) 64px;
+  overflow: hidden;
+}
+
+/* Pomalu rotující „hranol“ modrého světla – rozmazaný, aby nerušil text */
+.prism {
+  position: absolute;
+  inset: -30% -10% 10% 30%;
+  z-index: -2;
+  background: conic-gradient(from var(--angle) at 50% 50%, var(--blue), transparent 22%, var(--signal) 38%, transparent 55%, #3d2bff 75%, var(--blue));
+  filter: blur(90px);
+  opacity: .32;
+  border-radius: 50%;
+  animation: spin 22s linear infinite;
+}
+
+.marks {
+  position: absolute;
+  inset: 60px 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: 640px;
+}
+
+.marks path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 30;
+  stroke-dasharray: 3 5;   /* příčné pruhy = vzorek pneumatiky */
+}
+
+.marks path + path { opacity: .5; }
+
+.hero-eyebrow { margin-bottom: 24px; }
+
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(96px, 20vw, 300px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: .82;
+  text-transform: uppercase;
+}
+
+.hero-title .outline { color: transparent; -webkit-text-stroke: 2px var(--chalk); }
+.hero-title span:last-child { align-self: flex-end; }
+
+.hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.lead { max-width: 480px; font-size: clamp(18px, 2vw, 22px); line-height: 1.4; font-stretch: 90%; }
+
+/* ==========================================================
+   5. MODRÉ BLOKY A TELEMETRIE
+   ========================================================== */
+
+.blue-block {
+  margin: 0 calc(var(--pad) * -1 + clamp(8px, 1.5vw, 20px)) 40px;
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: 28px;
+  background: var(--blue);
+  color: #fff;
+}
+
+.block-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--pit);
+}
+
+.block-bar h2 { font-size: 12px; }
+.blue-block .block-bar { background: rgba(255, 255, 255, .1); }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 32px 24px;
+}
+
+.stats strong {
+  display: block;
+  font-size: clamp(64px, 8vw, 120px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: .9;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats .mono { color: var(--ice); }
+
+.level { margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .25); }
+.level-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.level-next { color: var(--ice); }
+
+/* Obecný pruh: šířku výplně určuje --p (0–100) */
+.bar {
+  display: block;
+  height: 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .18);
+  overflow: hidden;
+}
+
+.bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: calc(var(--p) * 1%);
+  border-radius: inherit;
+  background: #fff;
+  transition: --p 1s var(--ease);
+  animation: grow 1.1s var(--ease) both;
+}
+
+/* ==========================================================
+   6. JAK TO FUNGUJE – skleněné karty s geometrickým akcentem
+   ========================================================== */
+
+.how { margin-bottom: 72px; }
+.how .section-title { margin: 10px 0 28px; }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.glass {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 28px;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015));
+  border: 1px solid rgba(255, 255, 255, .08);
+  backdrop-filter: blur(14px);
+  transition: border-color .3s, transform .4s var(--ease);
+}
+
+/* Diagonální čára v rohu – „technický výkres“ */
+.glass::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, transparent 49.5%, rgba(122, 131, 255, .35) 50%, transparent 50.5%);
+  pointer-events: none;
+}
+
+.glass:hover { border-color: var(--blue); transform: translateY(-4px); }
+
+.step-number {
+  font-size: 88px;
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: .85;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--signal);
+}
+
+.glass h3 { font-size: 26px; font-stretch: 80%; text-transform: uppercase; }
+.glass .btn { margin-top: auto; }
+
+/* ==========================================================
+   7. TLAČÍTKA A FORMULÁŘE
+   ========================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .15s, background-color .2s, border-color .2s, box-shadow .2s;
+}
+
+.btn:not(:disabled):active { transform: scale(.97); }
+.btn-small { min-height: 38px; padding: 0 12px; }
+
+.btn-light { background: var(--chalk); color: var(--asphalt); }
+.btn-light:hover { background: #fff; }
+
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-blue:not(:disabled):hover { box-shadow: 0 10px 30px -8px var(--blue); }
+
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--chalk); }
+.btn-ghost:hover { border-color: var(--smoke); }
+
+.btn-danger { background: transparent; border-color: var(--brake); color: var(--brake); }
+.btn-danger:hover { background: rgba(255, 90, 31, .12); }
+
+label { display: block; margin-bottom: 6px; color: var(--smoke); }
+
+input, select, textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background: var(--pit);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px rgba(122, 131, 255, .25);
+}
+
+textarea { min-height: 96px; resize: vertical; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--smoke);
+  font: 500 12px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  transition: all .2s;
+}
+
+.chip:hover { color: var(--chalk); border-color: var(--smoke); }
+.chip[aria-pressed="true"] { background: var(--chalk); border-color: var(--chalk); color: var(--asphalt); font-weight: 700; }
+
+/* ==========================================================
+   8. GARÁŽ (karty aut) A DETAIL AUTA
+   ========================================================== */
+
+.records { margin-bottom: 40px; }
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.toolbar .chips { grid-column: 1 / -1; }
+
+/* V modrém bloku jsou pole a chipy průhledné */
+.blue-block input, .blue-block select { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .25); }
+.blue-block label { color: var(--ice); }
+.blue-block .chip { border-color: rgba(255, 255, 255, .35); color: #fff; }
+.blue-block .chip[aria-pressed="true"] { background: #fff; color: var(--asphalt); }
+
+.car-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.car-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--asphalt);
+  color: var(--chalk);
+  transition: transform .45s var(--ease), box-shadow .45s;
+}
+
+.car-card:hover, .car-card:focus-within {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, .8);
+}
+
+.car-photo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(115deg, transparent 0 22px, rgba(255, 255, 255, .025) 22px 24px),
+    radial-gradient(ellipse at 50% 120%, rgba(31, 43, 255, .35), transparent 70%),
+    var(--pit);
+}
+
+/* Zástupná grafika, když fotka chybí */
+.car-photo::before {
+  content: "DG";
+  font-size: 72px;
+  font-weight: 900;
+  font-stretch: 62%;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--line);
+}
+
+.car-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .8s var(--ease);
+}
+
+.car-card:hover .car-photo img { transform: scale(1.06); }
+
+.car-body { display: grid; gap: 6px; padding: 20px 22px 22px; }
+
+.car-name {
+  font-size: 52px;
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: .9;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+/* Celá karta je klikací díky roztaženému odkazu */
+.stretched { text-decoration: none; }
+.stretched::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+
+.car-stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
+.car-stats .low { color: var(--brake); }
+
+.add-tile {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: 300px;
+  border: 2px dashed rgba(255, 255, 255, .4);
+  border-radius: var(--radius);
+  background: transparent;
+  color: #fff;
+  transition: background-color .2s, border-color .2s;
+}
+
+.add-tile:hover { background: rgba(255, 255, 255, .08); border-color: #fff; }
+.add-plus { font-size: 72px; font-weight: 900; font-stretch: 62%; line-height: .8; }
+
+.page-head { display: grid; gap: 12px; padding: 56px 0 32px; }
+
+.detail { margin-bottom: 32px; }
+
+.back-link { display: inline-block; margin-bottom: 20px; color: var(--smoke); text-decoration: none; }
+.back-link:hover { color: var(--chalk); }
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.detail-grid .car-photo { border-radius: var(--radius); }
+.detail-info { display: grid; gap: 16px; }
+
+.detail-name {
+  font-size: clamp(56px, 8vw, 120px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: .85;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}
+
+.specs dd { font-size: 32px; font-weight: 900; font-stretch: 62%; font-variant-numeric: tabular-nums; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 28px; }
+
+.tab {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--smoke);
+  text-decoration: none;
+}
+
+.tab:hover { color: var(--chalk); }
+.tab[aria-current="page"] { background: var(--chalk); border-color: var(--chalk); color: var(--asphalt); font-weight: 700; }
+
+/* ==========================================================
+   9. TRAŤ (Ghost Lap) A KALENDÁŘ
+   ========================================================== */
+
+.track-layout { display: flex; flex-wrap: wrap; gap: 32px; margin-bottom: 40px; }
+.track-side { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+
+.track-map {
+  flex: 999 1 620px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  /* reflektory + tečkovaný podklad paddocku */
+  background:
+    radial-gradient(520px 320px at 22% 18%, rgba(122, 131, 255, .16), transparent 70%),
+    radial-gradient(420px 300px at 85% 90%, rgba(255, 255, 255, .06), transparent 70%),
+    radial-gradient(#1B1B20 1px, transparent 1px) 0 0 / 18px 18px,
+    #0E0E11;
+}
+
+.track-map figcaption { margin-top: 12px; }
+
+.track-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.track-svg .kerb { stroke: var(--chalk); }
+.track-svg .kerb-blue { stroke: var(--blue); }
+.track-svg .asphalt { stroke: #1A1A1F; }
+.track-svg .rubber { stroke: #050507; opacity: .9; }
+.track-svg .start-line { fill: var(--chalk); }
+
+/* Ideální stopa se pořád dokresluje tam a zpět */
+.track-svg .best-line {
+  stroke: var(--signal);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 6s ease-in-out infinite alternate;
+}
+
+.track-svg .ghost { cursor: pointer; transition: opacity .3s; }
+
+.ghost-list { display: grid; gap: 8px; }
+
+.ghost-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  transition: border-color .2s, background-color .2s;
+}
+
+.ghost-row:hover, .ghost-row[aria-pressed="true"] { border-color: var(--chalk); background: var(--pit); }
+.swatch { flex-shrink: 0; width: 22px; height: 10px; border-radius: 3px; }
+.ghost-text { flex: 1; min-width: 0; display: grid; }
+.ghost-text strong { font-size: 18px; overflow-wrap: anywhere; }
+.angle { color: var(--signal); }
+
+.calendar-panel { padding: 24px; margin-bottom: 24px; }
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.panel-head h2 { margin-bottom: 4px; }
+.legend { display: flex; align-items: center; gap: 5px; }
+.calendar-scroll { overflow-x: auto; padding-bottom: 6px; }
+
+.calendar {
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  grid-auto-flow: column;
+  grid-auto-columns: 13px;
+  gap: 4px;
+  width: max-content;
+}
+
+.day { display: inline-block; width: 13px; height: 13px; border-radius: 3px; }
+.l0 { background: var(--pit); }
+.l1 { background: #262E7A; }
+.l2 { background: #2836C4; }
+.l3 { background: var(--blue); }
+.l4 { background: #9BA2FF; }
+
+/* ==========================================================
+   10. SEZNAMY: tabulky, pneumatiky, rozpad, prázdný stav
+   ========================================================== */
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--night);
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+  padding: 16px 18px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  color: var(--smoke);
+  font: 500 11px var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+td { max-width: 320px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr { transition: background-color .2s; }
+tbody tr:hover { background: var(--pit); }
+
+.note { display: block; margin-top: 4px; color: var(--smoke); font-size: 13px; white-space: pre-wrap; }
+
+.sort-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.sort-button:hover, th[aria-sort] .sort-button { color: var(--chalk); }
+
+.tyre-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.tyre-card {
+  --state: var(--signal);
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--night);
+  transition: border-color .3s;
+}
+
+.tyre-card.mid { --state: var(--chalk); }
+.tyre-card.low { --state: var(--brake); }
+.tyre-card:hover { border-color: var(--state); }
+
+.tyre-value {
+  font-size: 96px;
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: .85;
+  color: var(--state);
+  font-variant-numeric: tabular-nums;
+}
+
+.tyre-card .bar { height: 6px; background: var(--pit); }
+.tyre-card .bar::after { background: var(--state); }
+.tyre-card h3 { font-size: 22px; overflow-wrap: anywhere; }
+
+.breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px 24px;
+  margin-bottom: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.breakdown .wide { grid-column: 1 / -1; }
+
+.meter-button {
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+}
+
+.meter-button:hover { background: var(--pit); }
+.meter-button[aria-pressed="true"] { border-color: var(--chalk); }
+
+.meter { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; }
+
+.meter i {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--pit);
+  overflow: hidden;
+}
+
+.meter i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: calc(var(--p) * 1%);
+  background: var(--blue);
+  animation: grow 1s var(--ease) both;
+}
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.blue-block .empty-state { border-color: rgba(255, 255, 255, .4); }
+.blue-block .empty-state .muted { color: var(--ice); }
+
+.empty-mark {
+  font-size: 120px;
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: .8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+  opacity: .5;
+}
+
+.empty-state .btn { margin-top: 12px; }
+
+/* ==========================================================
+   11. SOUBOJ, PŘENOS DAT, PATIČKA
+   ========================================================== */
+
+.versus { padding: 40px 0; }
+
+.vs-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 16px;
+  margin: 12px 0 32px;
+}
+
+/* Výběr auta vypadá jako obří nadpis */
+.vs-pick {
+  min-height: 0;
+  padding: 0 0 6px;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font-size: clamp(44px, 7vw, 104px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 1;
+  text-transform: uppercase;
+  appearance: none;
+  cursor: pointer;
+}
+
+.vs-pick:focus { box-shadow: none; border-color: var(--signal); }
+.vs-pick.right { text-align: right; text-align-last: right; }
+.vs-pick option { font-size: 16px; text-transform: none; background: var(--pit); }
+
+.vs-badge { padding: 12px 14px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 700; }
+
+.vs-rows { display: grid; gap: 14px; }
+
+.vs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.vs-side { display: flex; align-items: center; gap: 12px; }
+.vs-row .vs-side:first-child { flex-direction: row-reverse; }
+
+.vs-side i {
+  flex: 0 1 calc(var(--p) * .7%);
+  min-width: 4px;
+  height: 12px;
+  border-radius: 99px;
+  background: var(--line);
+  transition: flex-basis .8s var(--ease);
+}
+
+.vs-side.win i { background: var(--blue); box-shadow: 0 0 16px -2px var(--blue); }
+.vs-side.win .mono { color: var(--chalk); font-weight: 700; }
+.vs-side .mono { color: var(--smoke); white-space: nowrap; }
+
+.data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.data-card { display: grid; align-content: start; gap: 14px; padding: 28px; }
+.data-card > .btn { justify-self: start; }
+
+.dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 32px 16px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s, transform .2s;
+}
+
+.dropzone strong { color: var(--chalk); font-size: 20px; font-stretch: 80%; text-transform: uppercase; }
+.dropzone:hover, .dropzone:focus-within, .dropzone.dragging { border-color: var(--blue); background: rgba(31, 43, 255, .1); }
+.dropzone.dragging { transform: scale(1.02); }
+
+.report { margin: 0; padding: 0; list-style: none; font-size: 14px; max-height: 260px; overflow: auto; }
+.report li { padding: 4px 0 4px 12px; border-left: 2px solid var(--line); overflow-wrap: anywhere; white-space: pre-wrap; }
+.report li:first-child { font-weight: 700; }
+.report.ok li { border-color: var(--signal); }
+.report.ok li:first-child { color: var(--signal); }
+.report.error li { border-color: var(--brake); }
+.report.error li:first-child { color: var(--brake); }
+
+.danger-zone {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-top: 20px;
+  padding: 24px 28px;
+  border-color: rgba(255, 90, 31, .45);
+}
+
+.danger-zone h2 { margin-bottom: 4px; }
+
+.footer { padding: 48px var(--pad) 24px; overflow: hidden; }
+.footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.footer-row a { text-decoration: none; }
+.footer-row a:hover { color: var(--signal); }
+
+.footer-word {
+  font-size: clamp(64px, 16vw, 260px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: .8;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--pit);
+}
+
+/* ==========================================================
+   12. DIALOGY (sklo) A TOASTY
+   ========================================================== */
+
+dialog {
+  width: min(720px, calc(100% - 24px));
+  max-height: 90vh;
+  padding: 28px;
+  overflow-y: auto;
+  color: var(--chalk);
+  background: rgba(17, 17, 20, .88);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 24px;
+  box-shadow: 0 40px 120px -20px rgba(0, 0, 0, .8);
+}
+
+dialog[open] { animation: pop .35s var(--ease); }
+dialog::backdrop { background: rgba(5, 5, 8, .6); backdrop-filter: blur(6px); }
+
+.confirmation { width: min(480px, calc(100% - 24px)); }
+.confirmation .section-title { margin: 8px 0 12px; font-size: 48px; }
+
+.dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 10px; }
+.dialog-head .section-title { font-size: 48px; margin-top: 6px; }
+
+.icon-button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-top: 16px; }
+.field.wide { grid-column: 1 / -1; }
+
+.field-error { display: block; min-height: 1.3em; margin-top: 4px; color: var(--brake); font-size: 13px; }
+.field.has-error :is(input, select, textarea) { border-color: var(--brake); }
+.field.is-valid :is(input, select, textarea) { border-color: rgba(122, 131, 255, .6); }
+
+.form-error {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--brake);
+  border-radius: 12px;
+  color: var(--brake);
+  font-weight: 700;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 200;
+  display: grid;
+  gap: 10px;
+  width: min(400px, calc(100% - 40px));
+}
+
+.toast {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 20px 50px -15px rgba(0, 0, 0, .7);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: slide-in .45s var(--ease);
+}
+
+.toast.error { background: var(--night); border: 1px solid var(--brake); color: var(--chalk); }
+
+/* Proužek ubývajícího času */
+.toast::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: currentColor;
+  opacity: .4;
+  animation: drain var(--life) linear forwards;
+}
+
+.toast-action {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .18);
+  font: 700 11px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================
+   13. ANIMACE
+   ========================================================== */
+
+/* Postupný nájezd karet a řádků (--i nastavuje JS) */
+.car-card, .tyre-card, tbody tr, .add-tile {
+  animation: rise .55s var(--ease) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 55ms);
+}
+
+.flash { animation: rise .55s var(--ease) both, flash 1.8s ease-out .3s; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } }
+@keyframes grow { from { width: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes spin { to { --angle: 360deg; } }
+@keyframes pop { from { opacity: 0; transform: scale(.95) translateY(12px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(40px); } }
+@keyframes drain { to { width: 0; } }
+@keyframes pulse { 50% { opacity: .3; } }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 2px var(--chalk), 0 0 40px -6px var(--signal); } }
+
+/* Efekty řízené scrollem – čisté CSS. Prohlížeč bez podpory ukáže statickou stránku. */
+@supports (animation-timeline: scroll()) {
+  .hero-title .outline,
+  .hero-title span:last-child,
+  .marks {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    animation-range: 0 85vh;
+  }
+
+  .hero-title .outline { animation-name: drift-left; }
+  .hero-title span:last-child { animation-name: drift-right; }
+  .marks { animation-name: burn; }
+
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  @keyframes drift-left { to { transform: translateX(-22%); opacity: .25; } }
+  @keyframes drift-right { to { transform: translateX(14%); } }
+  @keyframes burn { from { clip-path: inset(0 45% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes reveal { from { opacity: 0; transform: translateY(70px) scale(.97); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  .hero-title span, .marks, .reveal { animation: none !important; }
+}
+
+/* ==========================================================
+   14. RESPONZIVITA
+   ========================================================== */
+
+@media (max-width: 1100px) {
+  .topbar { flex-wrap: wrap; }
+  .nav { order: 3; width: 100%; overflow-x: auto; }
+  .detail-grid, .data-grid { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  html { scroll-padding-top: 80px; }
+
+  /* Navigace jako spodní modrá lišta mobilní aplikace */
+  .nav {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 100;
+    justify-content: space-between;
+    width: auto;
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--blue);
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, .8);
+  }
+
+  .nav a { flex: 1; padding: 14px 2px; text-align: center; font-size: 10px; color: var(--ice); }
+  .nav a[aria-current="page"] { background: #fff; color: var(--asphalt); font-weight: 700; }
+
+  /* backdrop-filter by z lišty udělal „rám“ pro position: fixed – navigace by nebyla dole */
+  .topbar { flex-wrap: nowrap; padding-block: 10px; backdrop-filter: none; background: rgba(10, 10, 12, .96); }
+  .track-map { order: -1; }
+  .logo .mono, .top-actions kbd, #session-label { display: none; }
+  .top-actions .btn { padding: 0 12px; }
+
+  body { padding-bottom: 90px; }
+  .toasts { left: 12px; right: 12px; bottom: 96px; width: auto; }
+
+  .hero { min-height: 620px; padding-top: 48px; }
+  .toolbar { grid-template-columns: 1fr; }
+  .specs { grid-template-columns: 1fr 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .vs-row { grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1fr); gap: 8px; }
+  .vs-side { flex-direction: column-reverse; align-items: flex-start; gap: 6px; }
+  .vs-row .vs-side:first-child { flex-direction: column-reverse; align-items: flex-end; }
+  .vs-side i { flex: none; width: calc(var(--p) * 1%); }
+  .track-map { padding: 12px; }
+
+  /* Tabulka → karty: každá buňka má popisek z data-label */
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tr { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  td { max-width: none; padding: 4px 0; border: 0; display: grid; grid-template-columns: 100px 1fr; gap: 8px; }
+  td::before { content: attr(data-label); color: var(--smoke); font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+  td .note { grid-column: 2; margin-top: -4px; }
+  td:last-child { display: block; padding-top: 10px; }
+  td:last-child::before { content: none; }
+}

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0A0A0C">
+  <title>DriftGarage</title>
+  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/csv.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/track.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Přejít na obsah</a>
+
+  <!-- NAVIGACE: odkazy mění adresu (#cars, #track…), app.js podle ní vykreslí sekci -->
+  <header class="topbar">
+    <a class="logo" href="#cars" aria-label="DriftGarage – domů">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10"></rect>
+        <path d="M 12 29 L 9 23 C 8 20 10 18 13 18 L 20 18 C 23 18 24 15 22 13 L 20 11 C 19 9 21 8 23 9 L 30 13 C 33 15 32 20 29 22 L 24 26 C 22 28 23 31 26 31"></path>
+      </svg>
+      <span class="mono">DriftGarage</span>
+    </a>
+
+    <nav class="nav" aria-label="Hlavní navigace">
+      <a href="#cars" data-view="cars" class="mono">Garáž</a>
+      <a href="#track" data-view="track" class="mono">Trať</a>
+      <a href="#rides" data-view="rides" class="mono">Jízdy</a>
+      <a href="#mods" data-view="mods" class="mono">Tuning</a>
+      <a href="#tyres" data-view="tyres" class="mono">Pneu</a>
+      <a href="#data" data-view="data" class="mono">Data</a>
+    </nav>
+
+    <div class="top-actions">
+      <button type="button" id="session-button" class="btn btn-ghost session mono" aria-live="off">
+        <span class="dot" aria-hidden="true"></span><span id="session-label">Session</span> <span id="session-clock">00:00</span>
+      </button>
+      <button type="button" id="add-button" class="btn btn-light mono">
+        + <span id="add-label">Přidat auto</span> <kbd>N</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ÚVODNÍ STRÁNKA (jen v sekci Garáž) -->
+    <div id="home">
+      <section class="hero">
+        <div class="prism" aria-hidden="true"></div>
+        <svg class="marks" viewBox="0 0 1440 640" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M -60 560 C 260 560 420 180 760 220 S 1220 560 1520 300"></path>
+          <path d="M -60 610 C 260 610 440 230 770 270 S 1240 610 1520 350"></path>
+        </svg>
+        <p class="mono muted hero-eyebrow">[01] — Osobní paddock</p>
+        <h1 class="hero-title"><span class="outline">Drift</span><span>Garage</span></h1>
+        <div class="hero-foot">
+          <p class="lead">Každé kolo zanechá stopu. Ukládej jízdy, tuning a pneumatiky a sleduj je jako duchy na trati.</p>
+          <div class="actions">
+            <a class="btn btn-blue mono" href="#track">Otevřít trať →</a>
+            <button type="button" id="hero-scroll" class="btn btn-ghost mono">Moje auta ↓</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Telemetrie: souhrny se počítají automaticky z dat (ui.js → renderTelemetry) -->
+      <section class="blue-block telemetry reveal" aria-label="Telemetrie celé garáže">
+        <div class="block-bar"><span class="mono">Telemetrie / celá garáž</span><span class="mono">Live</span></div>
+        <div class="stats">
+          <div><strong id="stat-cars">00</strong><span class="mono">Auta v garáži</span></div>
+          <div><strong id="stat-rides">00</strong><span class="mono">Jízdy</span></div>
+          <div><strong id="stat-time">0:00</strong><span class="mono">Hodin na trati</span></div>
+          <div><strong id="stat-cost">0</strong><span class="mono">Kč v tuningu</span></div>
+        </div>
+        <div class="level">
+          <div class="level-row">
+            <span class="mono">Level řidiče: <b id="level-name">Rookie</b></span>
+            <span class="mono level-next" id="level-next"></span>
+          </div>
+          <i class="bar" id="level-bar" aria-hidden="true"></i>
+        </div>
+      </section>
+
+      <section class="how reveal" aria-labelledby="how-title">
+        <p class="mono muted">Jak to funguje</p>
+        <h2 id="how-title" class="section-title">Tři kroky na trať</h2>
+        <ol class="steps">
+          <li class="glass">
+            <span class="step-number">01</span>
+            <h3>Zaparkuj auto</h3>
+            <p class="muted">Název, výkon, pohon a fotka odkazem.</p>
+            <button type="button" id="hiw-add" class="btn btn-ghost btn-small mono">+ Přidat auto</button>
+          </li>
+          <li class="glass">
+            <span class="step-number">02</span>
+            <h3>Jeď a měř</h3>
+            <p class="muted">Spusť session, po dojetí se jízda předvyplní sama.</p>
+            <a class="btn btn-ghost btn-small mono" href="#rides">Historie jízd</a>
+          </li>
+          <li class="glass">
+            <span class="step-number">03</span>
+            <h3>Sleduj ducha</h3>
+            <p class="muted">Každá jízda se objeví na mapě tratě jako duch v driftu.</p>
+            <a class="btn btn-ghost btn-small mono" href="#track">Otevřít trať</a>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- NADPIS OSTATNÍCH SEKCÍ -->
+    <header id="page-head" class="page-head" hidden>
+      <p class="mono muted" id="page-number">[02] — Celá garáž</p>
+      <h1 id="page-title" class="section-title huge">Trať</h1>
+    </header>
+
+    <section id="car-detail" class="detail" aria-label="Detail auta" hidden></section>
+
+    <!-- GHOST LAP MAPA -->
+    <section id="track-section" class="track-layout" aria-labelledby="track-name" hidden>
+      <div class="track-side">
+        <p class="mono muted">Ghost lap</p>
+        <h2 id="track-name" class="section-title">Sosnová</h2>
+        <p class="muted">Každá jízda je duch na trati. Čím lepší hodnocení, tím víc jede bokem. Čím delší jízda, tím pomalejší kolo.</p>
+        <div class="chips" id="track-chips" role="group" aria-label="Výběr tratě"></div>
+        <div class="ghost-list" id="ghost-list"></div>
+      </div>
+      <figure class="track-map">
+        <div id="track-stage" class="track-stage"></div>
+        <figcaption class="mono muted">Úhel = hodnocení · rychlost = délka jízdy · modrá čára = ideální stopa</figcaption>
+      </figure>
+    </section>
+
+    <!-- KALENDÁŘ JÍZD -->
+    <section id="calendar-section" class="panel calendar-panel" aria-labelledby="calendar-title" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 id="calendar-title" class="mono">Kalendář jízd</h2>
+          <p class="muted" id="calendar-summary"></p>
+        </div>
+        <p class="legend mono muted" aria-hidden="true">Méně <span class="day l0"></span><span class="day l1"></span><span class="day l2"></span><span class="day l3"></span><span class="day l4"></span> Víc minut</p>
+      </div>
+      <div class="calendar-scroll">
+        <div id="calendar" class="calendar" role="img"></div>
+      </div>
+    </section>
+
+    <!-- SEZNAM ZÁZNAMŮ (v Garáži jako modrý blok) -->
+    <section id="records-section" class="records" aria-labelledby="records-title">
+      <div class="block-bar">
+        <h2 id="records-title" class="mono">Auta v garáži</h2>
+        <span class="mono" id="record-count" aria-live="polite"></span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <label for="search" class="mono">Hledat <kbd>/</kbd></label>
+          <input type="search" id="search" placeholder="Název, trať, poznámka…" autocomplete="off">
+        </div>
+        <div class="sort">
+          <label for="sort" class="mono">Řadit podle</label>
+          <select id="sort"></select>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Filtr"></div>
+      </div>
+
+      <div id="breakdown" class="breakdown" hidden></div>
+      <div id="records"></div>
+    </section>
+
+    <!-- SOUBOJ DVOU AUT -->
+    <section id="versus-section" class="versus reveal" aria-labelledby="vs-title" hidden>
+      <p class="mono muted" id="vs-title">[01] — Souboj</p>
+      <div class="vs-head">
+        <label class="sr-only" for="vs-a">Auto vlevo</label>
+        <select id="vs-a" class="vs-pick"></select>
+        <span class="vs-badge mono" aria-hidden="true">VS</span>
+        <label class="sr-only" for="vs-b">Auto vpravo</label>
+        <select id="vs-b" class="vs-pick right"></select>
+      </div>
+      <div id="vs-rows" class="vs-rows"></div>
+    </section>
+
+    <!-- PŘENOS DAT -->
+    <section id="data-section" aria-label="Export a import" hidden>
+      <div class="data-grid">
+        <article class="panel data-card">
+          <p class="mono muted">Záloha</p>
+          <h2 class="section-title">Export CSV</h2>
+          <p class="muted">Jeden soubor (UTF-8, oddělovač středník) se všemi auty, jízdami, úpravami a pneumatikami.</p>
+          <button type="button" id="export-button" class="btn btn-blue mono">↓ Stáhnout CSV</button>
+        </article>
+
+        <article class="panel data-card">
+          <p class="mono muted">Obnova</p>
+          <h2 class="section-title">Import CSV</h2>
+          <label class="dropzone" id="dropzone" for="csv-file">
+            <strong>Přetáhni sem CSV</strong>
+            <span class="muted">nebo klikni a vyber soubor</span>
+            <input type="file" id="csv-file" accept=".csv,text/csv" class="sr-only">
+          </label>
+          <ul id="import-report" class="report" aria-live="polite"></ul>
+          <button type="button" id="import-button" class="btn btn-blue mono" disabled>Nahradit garáž importem</button>
+        </article>
+      </div>
+
+      <article class="panel danger-zone">
+        <div>
+          <h2 class="mono">Vymazat garáž</h2>
+          <p class="muted">Odstraní všechny záznamy. Hned potom půjde akce vrátit.</p>
+        </div>
+        <button type="button" id="clear-button" class="btn btn-danger mono">Vymazat všechna data</button>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-row">
+      <span class="mono muted">Data zůstávají v tomto prohlížeči</span>
+      <a class="mono" href="#data">Export / import CSV →</a>
+    </div>
+    <p class="footer-word" aria-hidden="true">DriftGarage</p>
+  </footer>
+
+  <!-- Oznámení po akcích (toasty) -->
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- Formulář pro přidání i úpravu – pole se generují ze schématu (data.js) -->
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="record-form" novalidate>
+      <div class="dialog-head">
+        <div>
+          <p class="mono muted">Editor záznamu</p>
+          <h2 id="editor-title" class="section-title">Přidat auto</h2>
+        </div>
+        <button type="button" id="close-editor" class="icon-button" aria-label="Zavřít">×</button>
+      </div>
+      <p class="muted small">Pole označená * jsou povinná. Chyby se ukazují už při vyplňování.</p>
+      <div id="form-error" class="form-error" role="alert" hidden></div>
+      <div id="form-fields" class="form-grid"></div>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-editor" class="btn btn-ghost mono">Zrušit</button>
+        <button type="submit" class="btn btn-blue mono">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Potvrzení před mazáním / přepisem dat -->
+  <dialog id="confirmation" class="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog">
+      <p class="mono muted">Potvrzení</p>
+      <h2 id="confirm-title" class="section-title">Opravdu?</h2>
+      <p id="confirm-message" class="muted"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost mono" value="cancel" autofocus>Zrušit</button>
+        <button class="btn btn-danger mono" id="confirm-button" value="yes">Potvrdit</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
