@@ -1,0 +1,4 @@
+type;id;carId;name;brand;model;year;power;drive;image;date;track;kind;minutes;rating;category;cost;tyreType;condition;notes
+"cars";"special-car";"";"Žlutá ""Šelma""; drift";"BMW";"E36";"1996";"280";"RWD";"";"";"";"";"";"";"";"";"";"";"Příliš žluťoučký kůň; uvozovky: ""test"".
+Druhý řádek poznámky."
+"rides";"special-ride";"special-car";"";"";"";"";"";"";"";"2026-11-20";"Trať; ""Sever""";"Volná jízda";"30";"9";"";"";"";"";"Déšť, kluzký povrch a dobrá nálada."

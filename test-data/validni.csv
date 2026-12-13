@@ -1,0 +1,6 @@
+type;id;carId;name;brand;model;year;power;drive;image;date;track;kind;minutes;rating;category;cost;tyreType;condition;notes
+"cars";"car-1";"";"Silvia";"Nissan";"S15";"2001";"320";"RWD";"";"";"";"";"";"";"";"";"";"";"Tréninkové auto"
+"cars";"car-2";"";"E36";"BMW";"325i";"1994";"260";"RWD";"";"";"";"";"";"";"";"";"";"";"Druhé auto"
+"rides";"ride-1";"car-1";"";"";"";"";"";"";"";"2026-11-15";"Sosnová";"Trénink";"45";"8";"";"";"";"";"První trénink"
+"mods";"mod-1";"car-1";"Stavitelné tlumiče";"";"";"";"";"";"";"2026-11-10";"";"";"";"";"Podvozek";"18000";"";"";"Montáž před tréninkem"
+"tyres";"tyre-1";"car-1";"Tréninková sada";"";"";"";"";"";"";"";"";"";"";"";"";"";"Street";"65";"Ručně zadaný odhad stavu"
